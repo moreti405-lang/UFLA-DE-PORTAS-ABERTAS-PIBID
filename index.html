@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <title>Votação PIBID - Letras</title>
+    <style>
+        body { font-family: sans-serif; background: #f0f2f5; padding: 20px; }
+        .container { max-width: 800px; margin: auto; background: white; padding: 20px; border-radius: 15px; box-shadow: 0 4px 15px rgba(0,0,0,0.1); }
+        h1 { text-align: center; color: #1a73e8; }
+        .categoria-card { border: 1px solid #ddd; padding: 15px; margin-bottom: 15px; border-radius: 10px; }
+        .barra-progresso { height: 20px; background: #eee; border-radius: 10px; overflow: hidden; margin: 10px 0; }
+        .progresso-interno { height: 100%; background: #4caf50; width: 0%; transition: width 0.5s; }
+        .esgotado { background: #d93025 !important; }
+        .form-voto { display: grid; gap: 10px; margin-top: 20px; padding: 15px; background: #f8f9fa; border-radius: 8px; }
+        input, select, button { padding: 10px; font-size: 16px; border: 1px solid #ccc; border-radius: 5px; }
+        button { background: #1a73e8; color: white; border: none; cursor: pointer; font-weight: bold; }
+        button:hover { background: #1557b0; }
+        #relatorio { margin-top: 30px; border-top: 2px solid #1a73e8; padding-top: 20px; }
+        .voto-item { font-size: 14px; padding: 5px; border-bottom: 1px solid #eee; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1>📊 Enquete Acadêmica: Letras</h1>
+    
+    <div id="cards-container">
+        <!-- As barras de progresso aparecem aqui -->
+    </div>
+
+    <div class="form-voto">
+        <h3>Registrar Novo Voto</h3>
+        <input type="text" id="nomeAluno" placeholder="Nome Completo do Aluno">
+        <input type="text" id="nomeSupervisor" placeholder="Nome do Supervisor">
+        <select id="selecaoCategoria">
+            <option value="Quizz Literário">Quizz Literário</option>
+            <option value="Apresentação PIBID/Letras">Apresentação PIBID/Letras</option>
+            <option value="Montagem de Conteúdo Digital">Montagem de Conteúdo Digital</option>
+        </select>
+        <button onclick="registrarVoto()">Confirmar Inscrição</button>
+    </div>
+
+    <div id="relatorio">
+        <h3>Lista de Inscritos (Tempo Real)</h3>
+        <div id="listaVotos"></div>
+    </div>
+</div>
+
+<script>
+    const LIMITE = 16;
+    let dados = {
+        "Quizz Literário": [],
+        "Apresentação PIBID/Letras": [],
+        "Montagem de Conteúdo Digital": []
+    };
+
+    function atualizarInterface() {
+        const container = document.getElementById('cards-container');
+        container.innerHTML = '';
+        
+        for (let cat in dados) {
+            let total = dados[cat].length;
+            let porcentagem = (total / LIMITE) * 100;
+            let corBarra = total >= LIMITE ? 'esgotado' : '';
+
+            container.innerHTML += `
+                <div class="categoria-card">
+                    <strong>${cat}</strong> (${total}/${LIMITE})
+                    <div class="barra-progresso">
+                        <div class="progresso-interno ${corBarra}" style="width: ${porcentagem}%"></div>
+                    </div>
+                </div>
+            `;
+        }
+
+        const lista = document.getElementById('listaVotos');
+        lista.innerHTML = '';
+        let todosVotos = [];
+        for(let cat in dados) {
+            dados[cat].forEach(v => {
+                lista.innerHTML += `<div class="voto-item"><b>${v.aluno}</b> (Sup: ${v.supervisor}) selecionou <i>${cat}</i></div>`;
+            });
+        }
+    }
+
+    function registrarVoto() {
+        const nome = document.getElementById('nomeAluno').value.trim();
+        const sup = document.getElementById('nomeSupervisor').value.trim();
+        const cat = document.getElementById('selecaoCategoria').value;
+
+        if (!nome || !sup) {
+            alert("Por favor, preencha o nome e o supervisor.");
+            return;
+        }
+
+        if (dados[cat].length < LIMITE) {
+            dados[cat].push({ aluno: nome, supervisor: sup });
+            document.getElementById('nomeAluno').value = '';
+            atualizarInterface();
+        } else {
+            alert("Esta categoria já atingiu o limite de 16 vagas!");
+        }
+    }
+
+    // Inicializa a tela
+    atualizarInterface();
+</script>
+
+</body>
+</html>
